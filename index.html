@@ -390,6 +390,7 @@ section{padding:80px 0; position:relative;}
 .medal-gold b{color:#b8860b;}
 .medal-silver b{color:#8a8f98;}
 .medal-bronze b{color:#a5682f;}
+.disc-tag{font-size:0.66rem; color:#9a9183; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; margin-left:2px;}
 .qualif-line{font-size:0.74rem; color:var(--brass); font-style:italic; margin-top:1px; margin-bottom:2px;}
 .placeholder-note{padding:16px 24px; font-size:0.78rem; color:#8a8172; font-style:italic; background:var(--rice-soft);}
 .vie-side h3{color:var(--indigo-deep); font-size:1.2rem; margin-bottom:14px;}
@@ -1811,7 +1812,7 @@ function renderHomeLatestArticle(){
     var groups = groupResultsByEvent(tatamiResults);
     var g = groups[0];
     resultHtml += '<div class="home-latest-date">'+esc(formatResultDateFr(g.eventDate))+'</div>' +
-      '<div class="home-latest-title">'+esc(g.eventName)+'</div>' +
+      '<div class="home-latest-title">'+esc(g.eventName)+eventDiscTagHtml(g)+'</div>' +
       '<div class="home-latest-results-list">';
     g.catOrder.forEach(function(cat){
       if(cat){
@@ -2000,10 +2001,11 @@ function groupResultsByEvent(results){
   results.forEach(function(r){
     var key = r.eventName + '||' + r.eventDate;
     if(!groups[key]){
-      groups[key] = { eventName:r.eventName, eventDate:r.eventDate, byCategory:{}, catOrder:[] };
+      groups[key] = { eventName:r.eventName, eventDate:r.eventDate, byCategory:{}, catOrder:[], disciplines:[] };
       order.push(key);
     }
     var g = groups[key];
+    if(r.discipline && g.disciplines.indexOf(r.discipline) === -1) g.disciplines.push(r.discipline);
     var cat = r.ageCategory || '';
     if(!g.byCategory[cat]){ g.byCategory[cat] = []; g.catOrder.push(cat); }
     g.byCategory[cat].push(r);
@@ -2016,6 +2018,11 @@ function groupResultsByEvent(results){
     });
   });
   return order.map(function(k){ return groups[k]; });
+}
+
+// Mention discrète de la discipline, une seule fois pour toute la compétition (Judo / Karaté...).
+function eventDiscTagHtml(g){
+  return g && g.disciplines && g.disciplines.length ? ' <span class="disc-tag">'+esc(g.disciplines.join(' \u00b7 '))+'</span>' : '';
 }
 
 function formatPlacement(raw){
@@ -2064,7 +2071,7 @@ function renderTatamiResults(){
       html += '<div class="feed-item">' +
         '<span class="feed-date">'+esc(formatResultDateFr(g.eventDate))+'</span>' +
         '<div>' +
-          '<div class="tag-result">'+esc(g.eventName)+'</div>' +
+          '<div class="tag-result">'+esc(g.eventName)+eventDiscTagHtml(g)+'</div>' +
           '<div class="results-list">';
       g.catOrder.forEach(function(cat){
         if(cat){
